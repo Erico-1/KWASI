@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Advanced Calculator - Eric Appiah</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      min-height: 100vh;
+      margin: 0;
+      background: #f4f4f4;
+    }
+    header {
+      margin: 20px;
+      text-align: center;
+    }
+    #avatar {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      object-fit: cover;
+      margin-bottom: 10px;
+    }
+    .calculator {
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      padding: 20px;
+      max-width: 400px;
+      width: 100%;
+    }
+    #display {
+      width: 100%;
+      height: 50px;
+      font-size: 1.5rem;
+      text-align: right;
+      padding: 10px;
+      margin-bottom: 15px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+    .buttons button {
+      padding: 15px;
+      font-size: 1rem;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      background: #e0e0e0;
+      transition: background 0.2s;
+    }
+    .buttons button:hover {
+      background: #d1d1d1;
+    }
+    .buttons button.function {
+      background: #f7c948;
+    }
+    .buttons button.equals {
+      grid-column: span 2;
+      background: #48b0f7;
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <img id="avatar" src="avatar.jpg" alt="Eric Appiah">
+    <h1>Advanced Calculator</h1>
+  </header>
+  <div class="calculator">
+    <input type="text" id="display" readonly placeholder="0">
+    <div class="buttons">
+      <button class="function" data-value="sin(">sin</button>
+      <button class="function" data-value="cos(">cos</button>
+      <button class="function" data-value="tan(">tan</button>
+      <button class="function" data-value="log(">log</button>
+      <button class="function" data-value="ln(">ln</button>
+
+      <button data-value="7">7</button>
+      <button data-value="8">8</button>
+      <button data-value="9">9</button>
+      <button data-value="/">÷</button>
+      <button class="function" data-value="sqrt(">√</button>
+
+      <button data-value="4">4</button>
+      <button data-value="5">5</button>
+      <button data-value="6">6</button>
+      <button data-value="*">×</button>
+      <button data-value="^">^</button>
+
+      <button data-value="1">1</button>
+      <button data-value="2">2</button>
+      <button data-value="3">3</button>
+      <button data-value="-">−</button>
+      <button data-value="(">(</button>
+
+      <button data-value="0">0</button>
+      <button data-value=".">.</button>
+      <button data-value="," style="visibility:hidden"></button>
+      <button data-value="+">+</button>
+      <button data-value=")">)</button>
+
+      <button id="clear">C</button>
+      <button id="del">DEL</button>
+      <button class="function" data-value="pi">π</button>
+      <button class="function" data-value="e">e</button>
+      <button class="equals" id="equals">=</button>
+    </div>
+  </div>
+  <script>
+    (function() {
+      const display = document.getElementById('display');
+      const buttons = document.querySelectorAll('.buttons button');
+      let lastAnswer = '';
+
+      function appendValue(val) {
+        if (display.value === '0') display.value = '';
+        display.value += val;
+      }
+
+      function compute() {
+        let expr = display.value;
+        expr = expr.replace(/÷/g, '/').replace(/×/g, '*').replace(/\^/g, '**');
+        expr = expr.replace(/π/g, 'Math.PI').replace(/e/g, 'Math.E');
+        expr = expr.replace(/sin\(/g, 'Math.sin(')
+                    .replace(/cos\(/g, 'Math.cos(')
+                    .replace(/tan\(/g, 'Math.tan(')
+                    .replace(/log\(/g, 'Math.log10(')
+                    .replace(/ln\(/g, 'Math.log(')
+                    .replace(/sqrt\(/g, 'Math.sqrt(');
+        try {
+          const result = eval(expr);
+          lastAnswer = result;
+          display.value = result;
+        } catch (e) {
+          display.value = 'Error';
+        }
+      }
+
+      buttons.forEach(btn => {
+        const val = btn.getAttribute('data-value');
+        if (val) {
+          btn.addEventListener('click', () => appendValue(val));
+        }
+      });
+
+      document.getElementById('clear').addEventListener('click', () => display.value = '');
+      document.getElementById('del').addEventListener('click', () => display.value = display.value.slice(0, -1));
+      document.getElementById('equals').addEventListener('click', compute);
+
+      // Allow Enter key to evaluate
+      display.addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          compute();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
